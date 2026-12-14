@@ -32,3 +32,8 @@ dashboardProviders:
         disableDeletion: true
         options:
           path: /var/lib/grafana/dashboards/default
+# Read-only access without logging in, so the demo opens straight on the dashboard.
+grafana.ini:
+  auth.anonymous:
+    enabled: true
+    org_role: Viewer

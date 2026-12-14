@@ -39,6 +39,24 @@ const patterns = {
       { target: 5, duration: '1m30s' },
     ],
   },
+  // 2-minute versions for the live demonstration (scripts/demo.sh), not used in the measurements
+  demo_steady: {
+    executor: 'constant-arrival-rate',
+    rate: 12, timeUnit: '1s', duration: '2m',
+    preAllocatedVUs: 50, maxVUs: 400,
+  },
+  demo_spike: {
+    executor: 'ramping-arrival-rate',
+    startRate: 5, timeUnit: '1s',
+    preAllocatedVUs: 50, maxVUs: 600,
+    stages: [
+      { target: 5, duration: '15s' },
+      { target: 36, duration: '10s' },
+      { target: 36, duration: '80s' },
+      { target: 5, duration: '5s' },
+      { target: 5, duration: '10s' },
+    ],
+  },
   // capacity calibration: slow climb against a fixed number of replicas
   calib: {
     executor: 'ramping-arrival-rate',
