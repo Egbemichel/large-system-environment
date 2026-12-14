@@ -13,7 +13,17 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: default
+  # The replica count belongs to the active scaling policy, not to Git: without this,
+  # self-heal would reset the Deployment to the 2 replicas in the manifest while it scales.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: workload
+      jsonPointers:
+        - /spec/replicas
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
+    syncOptions:
+      - RespectIgnoreDifferences=true

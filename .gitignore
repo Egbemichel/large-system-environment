@@ -10,3 +10,4 @@ notes/
 __pycache__/
 autoscale-lab/results/demo-setup.log
 autoscale-lab/results/rerun.log
+autoscale-lab/demo-results/
