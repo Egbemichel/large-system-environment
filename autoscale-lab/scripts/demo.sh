@@ -97,8 +97,23 @@ trap 'exit 130' INT
 
 # ---------------------------------------------------------------- preparation
 clear 2>/dev/null; line; bold " Autoscale Lab: live demonstration"; line
+if ! docker info >/dev/null 2>&1; then
+  echo "Docker is not running. Start Docker Desktop, wait for 'Engine running', and run this again."
+  trap - EXIT; exit 1
+fi
 if ! kc get nodes >/dev/null 2>&1; then
-  echo "The cluster is not reachable. Start Docker Desktop, wait for 'Engine running', and run this again."
+  echo "Starting the cluster nodes..."
+  docker start autoscale-lab-control-plane autoscale-lab-worker autoscale-lab-worker2 >/dev/null 2>&1
+  for _ in $(seq 1 60); do kc get nodes >/dev/null 2>&1 && break; sleep 3; done
+fi
+if kc get nodes >/dev/null 2>&1; then
+  kc wait --for=condition=Ready nodes --all --timeout=180s >/dev/null 2>&1
+  for ns in default monitoring keda argocd; do
+    kc -n "$ns" wait --for=condition=Available deploy --all --timeout=300s >/dev/null 2>&1
+  done
+fi
+if ! kc get nodes >/dev/null 2>&1; then
+  echo "The cluster is not reachable."
   echo "(If the cluster was deleted, rebuild it first: scripts/setup.sh -var enable_grafana=true -var enable_argocd=true)"
   trap - EXIT; exit 1
 fi
